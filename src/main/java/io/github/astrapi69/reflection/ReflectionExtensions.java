@@ -237,7 +237,7 @@ public final class ReflectionExtensions
 	 * @param sourceField
 	 *            the source field
 	 * @param sourceValue
-	 *            the new value to set to the target
+	 *            the new value to set to the target, of an array or an enum a copy, null as it is
 	 * @throws IllegalAccessException
 	 *             is thrown if an illegal on create an instance or access a method
 	 */
@@ -245,6 +245,11 @@ public final class ReflectionExtensions
 		final Object sourceValue) throws IllegalAccessException
 	{
 		sourceField.setAccessible(true);
+		if (sourceValue == null)
+		{
+			sourceField.set(target, null);
+			return;
+		}
 		Class<?> fieldType = sourceField.getType();
 		ClassType classType = ObjectExtensions.getClassType(fieldType);
 		switch (classType)
