@@ -19,6 +19,9 @@ javadoc {
     if(JavaVersion.current().isJava9Compatible()) {
         options.addBooleanOption("html5", true)
     }
+    // javadoc packs the web fonts of its page style into every -javadoc.jar, about 4 MB. The page names the fonts of the
+    // system behind them, so it stays readable without
+    options.addBooleanOption("-no-fonts", true)
 }
 
 publishing {
