@@ -14,6 +14,8 @@ FIXED:
 - `InstanceFactory.newGenericOptionalInstance` gives a map or a collection of the class of the given one, or, when that
   class has no constructor to call, one of the same kind; it gave an `ArrayList` for a `TreeSet`, and a `HashMap` for a
   `ConcurrentHashMap`
+- `ReflectionExtensions.copyFieldValue` and `setFieldValue` copy an array or an enum field that is null; they threw a
+  `NullPointerException`
 
 Version 3
 -------------
