@@ -17,6 +17,10 @@ FIXED:
 - `ReflectionExtensions.copyFieldValue` and `setFieldValue` copy an array or an enum field that is null; they threw a
   `NullPointerException`
 
+CHANGED:
+
+- the javadoc jar holds no web fonts any more, which made it about 4 MB larger; the pages use the fonts of the system
+
 Version 3
 -------------
 
