@@ -39,7 +39,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.meanbean.test.BeanTester;
 
 import io.github.astrapi69.collection.array.ArrayFactory;
@@ -794,6 +797,41 @@ public class ReflectionExtensionsTest
 		ReflectionExtensions.setFieldValue(primitiveArrays, dest, declaredField);
 		assertArrayEquals(primitiveArrays.getBooleanArray(), dest.getBooleanArray());
 
+	}
+
+	/**
+	 * Test method for {@link ReflectionExtensions#copyFieldValue(Object, Object, String)} with a
+	 * source field that holds no value
+	 *
+	 * @param fieldName
+	 *            the name of the field that is null in the source and set in the target
+	 * @throws Exception
+	 *             is thrown when the field can not be read or written
+	 */
+	@ParameterizedTest(name = "{0}")
+	@ValueSource(strings = { "text", "flags", "names", "gender" })
+	@DisplayName("a field that is null in the source is null in the target")
+	public void testCopyFieldValueOfAFieldThatIsNull(String fieldName) throws Exception
+	{
+		Holder source = new Holder();
+		Holder target = new Holder();
+		target.text = "text";
+		target.flags = new boolean[] { true };
+		target.names = new String[] { "name" };
+		target.gender = Gender.FEMALE;
+
+		ReflectionExtensions.copyFieldValue(source, target, fieldName);
+
+		assertNull(ReflectionExtensions.getFieldValue(target, fieldName));
+	}
+
+	/** A field of every kind {@link ReflectionExtensions#setFieldValue} tells apart */
+	static class Holder
+	{
+		private String text;
+		private boolean[] flags;
+		private String[] names;
+		private Gender gender;
 	}
 
 }
