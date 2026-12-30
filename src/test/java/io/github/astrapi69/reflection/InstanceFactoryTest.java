@@ -28,22 +28,36 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Date;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Set;
+import java.util.SortedMap;
+import java.util.SortedSet;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.meanbean.test.BeanTester;
 
 import io.github.astrapi69.collection.array.ArrayFactory;
@@ -569,6 +583,98 @@ class InstanceFactoryTest
 		setActual = (Set<A>)actual.get();
 		setExpected = SetFactory.newLinkedHashSet();
 		assertEquals(setActual, setExpected);
+	}
+
+	/**
+	 * Test method for {@link InstanceFactory#newInstanceWithClass(Class, Object...)}
+	 *
+	 * @param mapClass
+	 *            the class of the map
+	 */
+	@ParameterizedTest
+	@ValueSource(classes = { HashMap.class, LinkedHashMap.class, TreeMap.class,
+			ConcurrentHashMap.class })
+	void newInstanceWithClass_ofAConcreteMap(final Class<? extends Map<String, String>> mapClass)
+	{
+		assertThrows(NullPointerException.class,
+			() -> InstanceFactory.newInstanceWithClass(mapClass));
+	}
+
+	/**
+	 * Test method for {@link InstanceFactory#newInstanceWithClass(Class, Object...)}
+	 *
+	 * @param collectionClass
+	 *            the class of the collection
+	 */
+	@ParameterizedTest
+	@ValueSource(classes = { ArrayList.class, LinkedList.class, HashSet.class, LinkedHashSet.class,
+			TreeSet.class, ArrayDeque.class, PriorityQueue.class, Names.class })
+	void newInstanceWithClass_ofAConcreteCollection(
+		final Class<? extends Collection<String>> collectionClass)
+	{
+		assertThrows(NullPointerException.class,
+			() -> InstanceFactory.newInstanceWithClass(collectionClass));
+	}
+
+	/**
+	 * Test method for {@link InstanceFactory#newInstanceWithClass(Class, Object...)} with an
+	 * argument for the constructor
+	 */
+	@Test
+	void newInstanceWithClass_ofAConcreteCollection_withAnArgument()
+	{
+		assertThrows(NullPointerException.class,
+			() -> InstanceFactory.newInstanceWithClass(Names.class, "first"));
+	}
+
+	/**
+	 * Test method for {@link InstanceFactory#newOptionalInstance(Class, Object...)}
+	 *
+	 * @param collectionClass
+	 *            the class of the collection
+	 */
+	@ParameterizedTest
+	@ValueSource(classes = { ArrayList.class, HashSet.class, LinkedHashSet.class, TreeSet.class,
+			ArrayDeque.class, PriorityQueue.class, Names.class })
+	void newOptionalInstance_ofAConcreteCollection(
+		final Class<? extends Collection<String>> collectionClass)
+	{
+		Collection<String> collection = InstanceFactory.newOptionalInstance(collectionClass)
+			.orElseThrow();
+		assertEquals(collectionClass, collection.getClass());
+		assertThrows(NullPointerException.class, () -> collection.add("second"));
+	}
+
+	/**
+	 * Test method for {@link InstanceFactory#newInstanceWithClass(Class, Object...)} with an
+	 * interface for which there is no default implementation
+	 *
+	 * @param interfaceClass
+	 *            the interface
+	 */
+	@ParameterizedTest
+	@ValueSource(classes = { SortedMap.class, Collection.class, Deque.class, SortedSet.class })
+	void newInstanceWithClass_ofAnInterfaceWithoutADefault(final Class<?> interfaceClass)
+	{
+		assertThrows(NullPointerException.class,
+			() -> InstanceFactory.newInstanceWithClass(interfaceClass));
+	}
+
+	/**
+	 * A list of its own with a constructor that takes an argument
+	 */
+	static class Names extends ArrayList<String>
+	{
+		private static final long serialVersionUID = 1L;
+
+		Names()
+		{
+		}
+
+		Names(final String first)
+		{
+			add(first);
+		}
 	}
 
 }
