@@ -4,6 +4,12 @@
 Version 3.1-SNAPSHOT
 -------------
 
+FIXED:
+
+- `InstanceFactory.newInstanceWithClass` makes a concrete map or collection with its constructor; it threw a
+  `NullPointerException` for each of them, and `newInstance` and `newOptionalInstance` therefore gave back an
+  object no constructor had made: an `ArrayList`, a `HashSet` or a `TreeSet` failed with its first element
+
 Version 3
 -------------
 

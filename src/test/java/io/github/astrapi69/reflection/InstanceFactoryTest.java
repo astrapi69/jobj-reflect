@@ -595,9 +595,12 @@ class InstanceFactoryTest
 	@ValueSource(classes = { HashMap.class, LinkedHashMap.class, TreeMap.class,
 			ConcurrentHashMap.class })
 	void newInstanceWithClass_ofAConcreteMap(final Class<? extends Map<String, String>> mapClass)
+		throws ReflectiveOperationException
 	{
-		assertThrows(NullPointerException.class,
-			() -> InstanceFactory.newInstanceWithClass(mapClass));
+		Map<String, String> map = InstanceFactory.newInstanceWithClass(mapClass);
+		assertEquals(mapClass, map.getClass());
+		map.put("key", "value");
+		assertEquals(Map.of("key", "value"), map);
 	}
 
 	/**
@@ -611,9 +614,12 @@ class InstanceFactoryTest
 			TreeSet.class, ArrayDeque.class, PriorityQueue.class, Names.class })
 	void newInstanceWithClass_ofAConcreteCollection(
 		final Class<? extends Collection<String>> collectionClass)
+		throws ReflectiveOperationException
 	{
-		assertThrows(NullPointerException.class,
-			() -> InstanceFactory.newInstanceWithClass(collectionClass));
+		Collection<String> collection = InstanceFactory.newInstanceWithClass(collectionClass);
+		assertEquals(collectionClass, collection.getClass());
+		collection.add("first");
+		assertEquals(List.of("first"), List.copyOf(collection));
 	}
 
 	/**
@@ -622,9 +628,9 @@ class InstanceFactoryTest
 	 */
 	@Test
 	void newInstanceWithClass_ofAConcreteCollection_withAnArgument()
+		throws ReflectiveOperationException
 	{
-		assertThrows(NullPointerException.class,
-			() -> InstanceFactory.newInstanceWithClass(Names.class, "first"));
+		assertEquals(List.of("first"), InstanceFactory.newInstanceWithClass(Names.class, "first"));
 	}
 
 	/**
@@ -642,7 +648,8 @@ class InstanceFactoryTest
 		Collection<String> collection = InstanceFactory.newOptionalInstance(collectionClass)
 			.orElseThrow();
 		assertEquals(collectionClass, collection.getClass());
-		assertThrows(NullPointerException.class, () -> collection.add("second"));
+		collection.add("first");
+		assertEquals(List.of("first"), List.copyOf(collection));
 	}
 
 	/**
@@ -656,7 +663,7 @@ class InstanceFactoryTest
 	@ValueSource(classes = { SortedMap.class, Collection.class, Deque.class, SortedSet.class })
 	void newInstanceWithClass_ofAnInterfaceWithoutADefault(final Class<?> interfaceClass)
 	{
-		assertThrows(NullPointerException.class,
+		assertThrows(NoSuchMethodException.class,
 			() -> InstanceFactory.newInstanceWithClass(interfaceClass));
 	}
 
