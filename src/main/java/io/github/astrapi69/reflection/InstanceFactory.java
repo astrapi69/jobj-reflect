@@ -345,7 +345,9 @@ public final class InstanceFactory
 	}
 
 	/**
-	 * Creates a new instance from the same type as the given {@link Class}
+	 * Creates a new instance from the same type as the given {@link Class}. The interfaces
+	 * {@link Map}, {@link Set}, {@link List} and {@link Queue} have a default implementation, an
+	 * array gets the length 3, and every other class is made with its constructor.
 	 *
 	 * @param <T>
 	 *            the generic type
@@ -378,6 +380,7 @@ public final class InstanceFactory
 				{
 					return (T)new HashMap<>();
 				}
+				break;
 			case COLLECTION :
 				if (clazz.equals(Set.class))
 				{
@@ -391,22 +394,14 @@ public final class InstanceFactory
 				{
 					return (T)new LinkedList<>();
 				}
+				break;
 			case ARRAY :
 				int length = 3;
 				return (T)Array.newInstance(clazz.getComponentType(), length);
-			case ANNOTATION :
-			case ANONYMOUS :
-			case DEFAULT :
-			case ENUM :
-			case INTERFACE :
-			case LOCAL :
-			case MEMBER :
-			case PRIMITIVE :
-			case SYNTHETIC :
 			default :
-				return clazz.getDeclaredConstructor(getParameterTypes(initArgs))
-					.newInstance(initArgs);
+				break;
 		}
+		return clazz.getDeclaredConstructor(getParameterTypes(initArgs)).newInstance(initArgs);
 	}
 
 	/**
