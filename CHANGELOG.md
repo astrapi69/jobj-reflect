@@ -9,6 +9,11 @@ FIXED:
 - `InstanceFactory.newInstanceWithClass` makes a concrete map or collection with its constructor; it threw a
   `NullPointerException` for each of them, and `newInstance` and `newOptionalInstance` therefore gave back an
   object no constructor had made: an `ArrayList`, a `HashSet` or a `TreeSet` failed with its first element
+- `InstanceFactory.newArray` gives an array of the given class; for an array of objects it gave an array of such
+  arrays, a `String[][]` for `String[].class`
+- `InstanceFactory.newGenericOptionalInstance` gives a map or a collection of the class of the given one, or, when that
+  class has no constructor to call, one of the same kind; it gave an `ArrayList` for a `TreeSet`, and a `HashMap` for a
+  `ConcurrentHashMap`
 - `ReflectionExtensions.copyFieldValue` and `setFieldValue` copy an array or an enum field that is null; they threw a
   `NullPointerException`
 

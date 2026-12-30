@@ -27,17 +27,20 @@ package io.github.astrapi69.reflection;
 import java.lang.reflect.Array;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
+import java.util.SortedMap;
+import java.util.SortedSet;
 import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -143,48 +146,7 @@ public final class InstanceFactory
 		{
 			return null;
 		}
-		Object destinationArray = null;
-		Class<?> arrayType = cls.getComponentType();
-		if (arrayType.isPrimitive())
-		{
-			if ("boolean".equals(arrayType.getName()))
-			{
-				destinationArray = new boolean[length];
-			}
-			if ("byte".equals(arrayType.getName()))
-			{
-				destinationArray = new byte[length];
-			}
-			if ("char".equals(arrayType.getName()))
-			{
-				destinationArray = new char[length];
-			}
-			if ("short".equals(arrayType.getName()))
-			{
-				destinationArray = new short[length];
-			}
-			if ("int".equals(arrayType.getName()))
-			{
-				destinationArray = new int[length];
-			}
-			if ("long".equals(arrayType.getName()))
-			{
-				destinationArray = new long[length];
-			}
-			if ("float".equals(arrayType.getName()))
-			{
-				destinationArray = new float[length];
-			}
-			if ("double".equals(arrayType.getName()))
-			{
-				destinationArray = new double[length];
-			}
-		}
-		else
-		{
-			destinationArray = Array.newInstance(cls, length);
-		}
-		return destinationArray;
+		return Array.newInstance(cls.getComponentType(), length);
 	}
 
 	/**
@@ -204,7 +166,11 @@ public final class InstanceFactory
 	}
 
 	/**
-	 * Creates a new instance from the same type as the given object.
+	 * Creates a new instance from the same type as the given object. A map or a collection is empty
+	 * and made with the constructor for no arguments; when its class has none to call, as the one
+	 * {@link List#of()} gives, it is one of the same kind: a sorted set for a sorted set, a set for
+	 * a set, a queue for a queue, a sorted map for a sorted map. An array has the length of the
+	 * given one.
 	 *
 	 * @param <T>
 	 *            the generic type
@@ -223,35 +189,51 @@ public final class InstanceFactory
 		switch (classType)
 		{
 			case MAP :
-				if (clazz.equals(LinkedHashMap.class))
-				{
-					return Optional.of((T)new LinkedHashMap<>());
-				}
-				if (clazz.equals(TreeMap.class))
-				{
-					return Optional.of((T)new TreeMap<>());
-				}
-				return Optional.of((T)new HashMap<>());
+				return Optional.of((T)newEmptyContainer(clazz, () -> newMapLike(clazz)));
 			case COLLECTION :
-				if (clazz.equals(HashSet.class))
-				{
-					return Optional.of((T)new HashSet<>());
-				}
-				if (clazz.equals(LinkedHashSet.class))
-				{
-					return Optional.of((T)new LinkedHashSet<>());
-				}
-				if (clazz.equals(LinkedList.class))
-				{
-					return Optional.of((T)new LinkedList<>());
-				}
-				return Optional.of((T)new ArrayList<>());
+				return Optional.of((T)newEmptyContainer(clazz, () -> newCollectionLike(clazz)));
 			case ARRAY :
 				int length = Array.getLength(object);
 				return Optional.of((T)Array.newInstance(clazz.getComponentType(), length));
 			default :
 				return newOptionalInstance((Class<T>)object.getClass(), initArgs);
 		}
+	}
+
+	private static Object newEmptyContainer(final Class<?> clazz, final Supplier<?> sameKind)
+	{
+		try
+		{
+			return newInstanceWithClass(clazz);
+		}
+		catch (ReflectiveOperationException e)
+		{
+			log.log(Level.FINE, e, () -> ClassExtensions.getName(clazz)
+				+ " has no constructor to call, so an empty one of the same kind is made");
+			return sameKind.get();
+		}
+	}
+
+	private static Map<?, ?> newMapLike(final Class<?> clazz)
+	{
+		return SortedMap.class.isAssignableFrom(clazz) ? new TreeMap<>() : new HashMap<>();
+	}
+
+	private static Collection<?> newCollectionLike(final Class<?> clazz)
+	{
+		if (SortedSet.class.isAssignableFrom(clazz))
+		{
+			return new TreeSet<>();
+		}
+		if (Set.class.isAssignableFrom(clazz))
+		{
+			return new HashSet<>();
+		}
+		if (Queue.class.isAssignableFrom(clazz))
+		{
+			return new LinkedList<>();
+		}
+		return new ArrayList<>();
 	}
 
 	/**
