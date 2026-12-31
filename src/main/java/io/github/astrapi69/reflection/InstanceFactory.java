@@ -47,6 +47,7 @@ import java.util.logging.Logger;
 import io.github.astrapi69.lang.ClassExtensions;
 import io.github.astrapi69.lang.ClassType;
 import io.github.astrapi69.modjenesis.Objenesis;
+import io.github.astrapi69.modjenesis.ObjenesisException;
 import io.github.astrapi69.modjenesis.ObjenesisStd;
 import io.github.astrapi69.modjenesis.instantiator.ObjectInstantiator;
 import lombok.NonNull;
@@ -72,15 +73,14 @@ public final class InstanceFactory
 	 *            The fully qualified name of the class
 	 * @param initArgs
 	 *            an optional array of objects to be passed as arguments to the constructor call
-	 * @return an {@link Optional} object that contains the new instance or is empty if the attempt
-	 *         to instantiate failed
+	 * @return the new instance or null if there is no such class or the attempt to instantiate
+	 *         failed
 	 */
-	@SuppressWarnings("unchecked")
 	public static <T> T newInstance(final @NonNull String fullyQualifiedClassName,
 		Object... initArgs)
 	{
 		Optional<T> objectOptional = newOptionalInstance(fullyQualifiedClassName, initArgs);
-		return objectOptional.isPresent() ? objectOptional.get() : null;
+		return objectOptional.orElse(null);
 	}
 
 	/**
@@ -238,9 +238,10 @@ public final class InstanceFactory
 
 	/**
 	 * Factory method for create a new instance from the same type as the given {@link Class}. First
-	 * try is over the class and second try is with objenesis. <br>
+	 * try is over the class and second try is with objenesis, which makes an instance without a
+	 * constructor and is therefore only made when no argument is given. <br>
 	 * <br>
-	 * Note: if non of the tries no instance could created null will be returned.
+	 * Note: if none of the tries could create an instance null will be returned.
 	 *
 	 * @param <T>
 	 *            the generic type
@@ -248,24 +249,19 @@ public final class InstanceFactory
 	 *            the Class object
 	 * @param initArgs
 	 *            an optional array of objects to be passed as arguments to the constructor call
-	 * @return the new instance
+	 * @return the new instance or null if none could be created
 	 */
 	public static <T> T newInstance(final @NonNull Class<T> clazz, Object... initArgs)
 	{
-		Optional<T> objectOptional = newOptionalInstance(clazz, initArgs);
-		if (objectOptional.isPresent())
-		{
-			return objectOptional.get();
-		}
-		objectOptional = forceNewOptionalInstanceWithModjenesis(clazz);
-		return objectOptional.isPresent() ? objectOptional.get() : null;
+		return newOptionalInstance(clazz, initArgs).orElse(null);
 	}
 
 	/**
 	 * Factory method for create a new instance from the same type as the given {@link Class}. First
-	 * try is over the class and second try is with objenesis. <br>
+	 * try is over the class and second try is with objenesis, which makes an instance without a
+	 * constructor and is therefore only made when no argument is given. <br>
 	 * <br>
-	 * Note: if non of the tries no instance could created null will be returned.
+	 * Note: if none of the tries could create an instance the returned {@link Optional} is empty.
 	 *
 	 * @param <T>
 	 *            the generic type
@@ -273,17 +269,17 @@ public final class InstanceFactory
 	 *            the Class object
 	 * @param initArgs
 	 *            an optional array of objects to be passed as arguments to the constructor call
-	 * @return the new instance
+	 * @return an {@link Optional} object that contains the new instance or is empty if none could
+	 *         be created
 	 */
 	public static <T> Optional<T> newOptionalInstance(final @NonNull Class<T> clazz,
 		Object... initArgs)
 	{
 		Optional<T> objectOptional = forceNewOptionalInstanceWithClass(clazz, initArgs);
-		if (objectOptional.isPresent())
-		{
-			return objectOptional;
-		}
-		return forceNewOptionalInstanceWithModjenesis(clazz, initArgs);
+		boolean argumentsGiven = initArgs != null && initArgs.length > 0;
+		return objectOptional.isPresent() || argumentsGiven
+			? objectOptional
+			: forceNewOptionalInstanceWithModjenesis(clazz);
 	}
 
 	private static <T> Optional<T> forceNewOptionalInstanceWithClass(final @NonNull Class<T> clazz,
@@ -303,9 +299,18 @@ public final class InstanceFactory
 	}
 
 	private static <T> Optional<T> forceNewOptionalInstanceWithModjenesis(
-		final @NonNull Class<T> clazz, Object... initArgs)
+		final @NonNull Class<T> clazz)
 	{
-		return Optional.of(newInstanceWithModjenesis(clazz, initArgs));
+		try
+		{
+			return Optional.of(newInstanceWithModjenesis(clazz));
+		}
+		catch (ObjenesisException | IllegalArgumentException e)
+		{
+			log.log(Level.FINE, e, () -> "There is no instance of " + ClassExtensions.getName(clazz)
+				+ ", not even one made without a constructor");
+			return Optional.empty();
+		}
 	}
 
 	/**

@@ -54,9 +54,12 @@ import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.meanbean.test.BeanTester;
 
@@ -665,6 +668,93 @@ class InstanceFactoryTest
 	{
 		assertThrows(NoSuchMethodException.class,
 			() -> InstanceFactory.newInstanceWithClass(interfaceClass));
+	}
+
+	/**
+	 * Test method for {@link InstanceFactory#newInstance(Class, Object...)} and
+	 * {@link InstanceFactory#newOptionalInstance(Class, Object...)} with a class of which there is
+	 * no instance
+	 *
+	 * @param classWithoutInstances
+	 *            an interface, an abstract class, an annotation or a primitive type
+	 */
+	@ParameterizedTest
+	@ValueSource(classes = { Runnable.class, SortedMap.class, Number.class, Override.class,
+			int.class })
+	void newInstance_ofAClassWithoutInstances(final Class<?> classWithoutInstances)
+	{
+		assertEquals(Optional.empty(), InstanceFactory.newOptionalInstance(classWithoutInstances));
+		assertNull(InstanceFactory.newInstance(classWithoutInstances));
+	}
+
+	/**
+	 * Test method for {@link InstanceFactory#newInstance(Class, Object...)} and its siblings with
+	 * arguments that lead to no instance: nobody gets one that lacks what was given
+	 *
+	 * @param whatIsWrong
+	 *            what is wrong with the arguments
+	 * @param initArgs
+	 *            the arguments
+	 */
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("argumentsThatLeadToNoInstance")
+	void newInstance_withArgumentsThatLeadToNoInstance(final String whatIsWrong,
+		final Object[] initArgs)
+	{
+		assertEquals(Optional.empty(),
+			InstanceFactory.newOptionalInstance(OnlyWithAName.class, initArgs));
+		assertNull(InstanceFactory.newInstance(OnlyWithAName.class, initArgs));
+		assertEquals(Optional.empty(),
+			InstanceFactory.newOptionalInstance(OnlyWithAName.class.getName(), initArgs));
+		assertNull(InstanceFactory.newInstance(OnlyWithAName.class.getName(), initArgs));
+		assertEquals(Optional.empty(),
+			InstanceFactory.newGenericOptionalInstance(new OnlyWithAName("given"), initArgs));
+	}
+
+	private static Stream<Arguments> argumentsThatLeadToNoInstance()
+	{
+		return Stream.of(Arguments.of("no constructor takes a number", new Object[] { 1 }),
+			Arguments.of("no constructor takes two names", new Object[] { "first", "second" }),
+			Arguments.of("a null has no class to look for", new Object[] { null }),
+			Arguments.of("the constructor refuses an empty name", new Object[] { "" }));
+	}
+
+	/**
+	 * Test method for {@link InstanceFactory#newInstance(Class, Object...)} with an argument the
+	 * constructor takes
+	 */
+	@Test
+	void newInstance_withAnArgumentTheConstructorTakes()
+	{
+		assertEquals("given", InstanceFactory.newInstance(OnlyWithAName.class, "given").name);
+	}
+
+	/**
+	 * Test method for {@link InstanceFactory#newInstance(Class, Object...)} without arguments for a
+	 * class whose constructor needs one: the instance is made without a constructor
+	 */
+	@Test
+	void newInstance_withoutTheArgumentTheConstructorNeeds()
+	{
+		assertNull(InstanceFactory.newInstance(OnlyWithAName.class).name);
+		assertNull(InstanceFactory.newOptionalInstance(OnlyWithAName.class).orElseThrow().name);
+	}
+
+	/**
+	 * A class with one constructor, which takes a name and refuses an empty one
+	 */
+	static class OnlyWithAName
+	{
+		final String name;
+
+		OnlyWithAName(final String name)
+		{
+			if (name.isEmpty())
+			{
+				throw new IllegalArgumentException("a name is needed");
+			}
+			this.name = name;
+		}
 	}
 
 	/**
