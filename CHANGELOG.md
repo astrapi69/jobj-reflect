@@ -16,6 +16,9 @@ FIXED:
   `ConcurrentHashMap`
 - `ReflectionExtensions.copyFieldValue` and `setFieldValue` copy an array or an enum field that is null; they threw a
   `NullPointerException`
+- `InstanceFactory.newInstance` gives null and `newOptionalInstance` an empty `Optional` when no instance can be made, as
+  they say: for an interface, an abstract class, an annotation or a primitive type, and for arguments that no constructor
+  takes or that the constructor refuses. They threw an `ObjenesisException` or an `IllegalArgumentException`
 
 CHANGED:
 

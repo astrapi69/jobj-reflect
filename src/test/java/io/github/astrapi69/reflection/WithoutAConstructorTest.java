@@ -29,6 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.Optional;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -80,9 +82,8 @@ class WithoutAConstructorTest
 	{
 		assertThrows(ObjenesisException.class,
 			() -> InstanceFactory.newInstanceWithModjenesis(NeverConstructed.class, "name"));
-		assertThrows(ObjenesisException.class,
-			() -> InstanceFactory.newOptionalInstance(NeverConstructed.class, "name"));
-		assertThrows(ObjenesisException.class,
-			() -> InstanceFactory.newInstance(NeverConstructed.class, "name"));
+		assertEquals(Optional.empty(),
+			InstanceFactory.newOptionalInstance(NeverConstructed.class, "name"));
+		assertNull(InstanceFactory.newInstance(NeverConstructed.class, "name"));
 	}
 }
