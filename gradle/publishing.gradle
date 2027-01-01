@@ -9,20 +9,23 @@ task sourcesJar(type: Jar) {
 task javadocJar(type: Jar) {
     from javadoc
     archiveClassifier.set("javadoc")
-    javadoc {
-        failOnError = false
-    }
 }
 
 javadoc {
-    failOnError = false
-    if(JavaVersion.current().isJava9Compatible()) {
-        options.addBooleanOption("html5", true)
-    }
+    // An error and a warning both break the build instead of ending up in the published -javadoc.jar
+    failOnError = true
+    options.addBooleanOption("Werror", true)
+    // The HTML takes its interface language from the JVM's default locale, so the same commit gives another -javadoc.jar
+    // on a German machine. -locale alone is not enough, so the locale of the tool's JVM is pinned as well
+    options.locale = "en"
+    options.jFlags("-Duser.language=en", "-Duser.country=US")
+    options.addBooleanOption("html5", true)
     // javadoc packs the web fonts of its page style into every -javadoc.jar, about 4 MB. The page names the fonts of the
     // system behind them, so it stays readable without
     options.addBooleanOption("-no-fonts", true)
 }
+
+check.dependsOn javadoc
 
 publishing {
     publications {
