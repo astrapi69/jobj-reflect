@@ -31,6 +31,25 @@ No animals were harmed in the making of this library.
 
 The source code comes under the liberal MIT License, making jobj-reflect great for all types of applications.
 
+## Releasing
+
+A release leaves only from CI: `publish.yml` runs on a `RELEASE-*` tag, signs with the release subkey and uploads to the
+Central Portal, where the maintainer publishes it. In the order it is run:
+
+1. **A snapshot run** of `publish.yml` by hand on `develop`, when that file, the plugins or the secrets it uses have changed
+   since the last release.
+2. **One pull request** into `develop` with the CHANGELOG entry and `projectVersion` without `-SNAPSHOT`. The release
+   gate of the family then runs on its merge commit, with a library that uses jobj-reflect built against it.
+3. **Tag the merge commit** with a tag `RELEASE-X.Y` that the maintainer signs, and push it. A pushed tag is never moved
+   or deleted; a failed run is run again on the same tag.
+4. **Verify on Central**: the jar, the POM, the `.module`, the `-sources.jar` and the `-javadoc.jar`, and the signature
+   of each.
+5. **GitHub release** from the CHANGELOG entry, a draft until every run of the tagged commit is green.
+6. **`main` follows the release**: `git push origin "RELEASE-X.Y^{commit}:main"`, never a force push. Afterwards
+   `git diff RELEASE-X.Y origin/main` is empty.
+7. **Open the next cycle**: `projectVersion` to the next `-SNAPSHOT` and `apiBaselineVersion` to the release just made,
+   so the build compares the public API with what is out.
+
 ## gradle dependency
 
 Replace the variable ${latestVersion} with the current latest version: [![Maven Central](https://img.shields.io/maven-central/v/io.github.astrapi69/jobj-reflect)](https://central.sonatype.com/artifact/io.github.astrapi69/jobj-reflect)
