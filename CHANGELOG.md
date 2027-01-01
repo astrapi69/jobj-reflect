@@ -21,8 +21,9 @@ FIXED:
 - `InstanceFactory.newInstance` gives null, and `newOptionalInstance` and `newGenericOptionalInstance` an empty
   `Optional`, when no instance can be made: for an abstract class, an annotation, a primitive type or an interface other
   than `Map`, `Set`, `List` and `Queue`, for arguments whose classes are not exactly those a constructor declares, and
-  for a constructor that throws. They threw an `ObjenesisException` or an `IllegalArgumentException`; code that caught
-  these has to look at the result now
+  for a constructor that throws on the given arguments. They threw an `ObjenesisException` or an
+  `IllegalArgumentException`; code that caught these has to look at the result now. Without arguments, a class whose
+  constructor is missing or throws still gives an object made without a constructor
 
 CHANGED:
 
