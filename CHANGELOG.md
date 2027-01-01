@@ -1,28 +1,43 @@
 ## Change log
 ----------------------
 
-Version 3.1-SNAPSHOT
+Version 3.1
 -------------
 
 FIXED:
 
 - `InstanceFactory.newInstanceWithClass` makes a concrete map or collection with its constructor; it threw a
-  `NullPointerException` for each of them, and `newInstance` and `newOptionalInstance` therefore gave back an
-  object no constructor had made: an `ArrayList`, a `HashSet` or a `TreeSet` failed with its first element
+  `NullPointerException` for each of them, and without arguments `newInstance` and `newOptionalInstance` therefore gave
+  back an object no constructor had made: an `ArrayList`, a `HashSet` or a `TreeSet` failed with its first element. For
+  an interface that has no default here, `Collection`, `Deque` or `SortedMap` for example, it throws the
+  `NoSuchMethodException` it documents instead of the `NullPointerException`
 - `InstanceFactory.newArray` gives an array of the given class; for an array of objects it gave an array of such
   arrays, a `String[][]` for `String[].class`
-- `InstanceFactory.newGenericOptionalInstance` gives a map or a collection of the class of the given one, or, when that
-  class has no constructor to call, one of the same kind; it gave an `ArrayList` for a `TreeSet`, and a `HashMap` for a
-  `ConcurrentHashMap`
+- `InstanceFactory.newGenericOptionalInstance` gives an empty map or collection of the class of the given one, or, when
+  its constructor without arguments is missing or cannot be called, an empty one of the same kind; it gave an
+  `ArrayList` for a `TreeSet`, and a `HashMap` for a `ConcurrentHashMap`
 - `ReflectionExtensions.copyFieldValue` and `setFieldValue` copy an array or an enum field that is null; they threw a
   `NullPointerException`
-- `InstanceFactory.newInstance` gives null and `newOptionalInstance` an empty `Optional` when no instance can be made, as
-  they say: for an interface, an abstract class, an annotation or a primitive type, and for arguments that no constructor
-  takes or that the constructor refuses. They threw an `ObjenesisException` or an `IllegalArgumentException`
+- `InstanceFactory.newInstance` gives null, and `newOptionalInstance` and `newGenericOptionalInstance` an empty
+  `Optional`, when no instance can be made: for an abstract class, an annotation, a primitive type or an interface other
+  than `Map`, `Set`, `List` and `Queue`, for arguments whose classes are not exactly those a constructor declares, and
+  for a constructor that throws. They threw an `ObjenesisException` or an `IllegalArgumentException`; code that caught
+  these has to look at the result now
 
 CHANGED:
 
+- the runtime dependency modjenesis is 2.0, up from 1.2. It needs Java 25, as this library does, and comes under the
+  Apache License 2.0. **Note:** raise both together. jobj-reflect 3 makes an object without a constructor through methods
+  that modjenesis 2.0 no longer has, and jobj-reflect 3.1 through methods that modjenesis 1.2 does not have yet. A
+  project that uses modjenesis itself reads what its CHANGELOG lists under BREAKING
+- the runtime dependency jobj-core is 10.0, up from 9.1. Nothing in the public API of jobj-reflect changes with it.
+  **Note:** jobj-core 10.0 removes types and changes the answers of some methods; a project that also uses jobj-core
+  itself, directly or through another library, reads its BREAKING CHANGES
+- `InstanceFactory.newInstanceWithModjenesis` refuses constructor arguments itself. It ended in an `ObjenesisException`
+  before as well; now the message names the class and says that `newInstanceWithClass` calls a constructor, and the
+  exception has no cause any more
 - the javadoc jar holds no web fonts any more, which made it about 4 MB larger; the pages use the fonts of the system
+- built with Gradle 9.9.4; the build compares the public API with the last release and fails on a javadoc warning
 
 Version 3
 -------------
