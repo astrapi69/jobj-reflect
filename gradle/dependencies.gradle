@@ -8,7 +8,6 @@ dependencies {
     implementation libs.jobj.core
     implementation libs.modjenesis
     testImplementation libs.silly.collection
-    testImplementation libs.silly.bean
     // Note: use of bundles...
     testImplementation libs.bundles.unit.testing
     testRuntimeOnly libs.junit.platform.launcher
