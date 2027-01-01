@@ -93,7 +93,9 @@ class WithoutAConstructorTest
 	{
 		ObjenesisException refused = assertThrows(ObjenesisException.class,
 			() -> InstanceFactory.newInstanceWithModjenesis(NeverConstructed.class, 42));
-		assertInstanceOf(IllegalArgumentException.class, refused.getCause());
+		assertEquals("An instance of " + NeverConstructed.class.getName()
+			+ " is made without a constructor, which leaves nothing to take the 1 argument(s) given;"
+			+ " newInstanceWithClass calls a constructor", refused.getMessage());
 	}
 
 	@Test
