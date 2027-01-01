@@ -49,7 +49,6 @@ import io.github.astrapi69.lang.ClassType;
 import io.github.astrapi69.modjenesis.Objenesis;
 import io.github.astrapi69.modjenesis.ObjenesisException;
 import io.github.astrapi69.modjenesis.ObjenesisStd;
-import io.github.astrapi69.modjenesis.instantiator.ObjectInstantiator;
 import lombok.NonNull;
 
 /**
@@ -314,21 +313,31 @@ public final class InstanceFactory
 	}
 
 	/**
-	 * Creates a new instance from the same type as the given {@link Class}
+	 * Creates a new instance from the same type as the given {@link Class} without calling a
+	 * constructor, so the fields of it hold their default values. No constructor is there to take
+	 * an argument, so {@link #newInstanceWithClass(Class, Object...)} is the way for those who have
+	 * one
 	 *
 	 * @param <T>
 	 *            the generic type
 	 * @param clazz
 	 *            the Class object
 	 * @param initArgs
-	 *            an optional array of objects to be passed as arguments to the constructor call
+	 *            has to be empty or null
 	 * @return the new instance
+	 * @throws ObjenesisException
+	 *             is thrown if arguments are given or the instance can not be made
 	 */
 	public static <T> T newInstanceWithModjenesis(final @NonNull Class<T> clazz, Object... initArgs)
 	{
+		if (initArgs != null && initArgs.length > 0)
+		{
+			throw new ObjenesisException("An instance of " + clazz.getName()
+				+ " is made without a constructor, which leaves nothing to take the "
+				+ initArgs.length + " argument(s) given; newInstanceWithClass calls a constructor");
+		}
 		Objenesis objenesis = new ObjenesisStd();
-		ObjectInstantiator<T> instantiator = objenesis.getInstantiatorOf(clazz, initArgs);
-		return instantiator.newInstance(initArgs);
+		return objenesis.getInstantiatorOf(clazz).newInstance();
 	}
 
 	/**
