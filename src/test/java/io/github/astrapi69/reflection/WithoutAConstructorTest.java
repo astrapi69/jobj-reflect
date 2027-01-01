@@ -86,4 +86,23 @@ class WithoutAConstructorTest
 			InstanceFactory.newOptionalInstance(NeverConstructed.class, "name"));
 		assertNull(InstanceFactory.newInstance(NeverConstructed.class, "name"));
 	}
+
+	@Test
+	@DisplayName("arguments are refused without a constructor, even the ones a constructor takes")
+	void argumentsAConstructorTakes()
+	{
+		ObjenesisException refused = assertThrows(ObjenesisException.class,
+			() -> InstanceFactory.newInstanceWithModjenesis(NeverConstructed.class, 42));
+		assertInstanceOf(IllegalArgumentException.class, refused.getCause());
+	}
+
+	@Test
+	@DisplayName("an empty array of arguments and a missing one are no arguments")
+	void noArguments()
+	{
+		assertInstanceOf(NeverConstructed.class,
+			InstanceFactory.newInstanceWithModjenesis(NeverConstructed.class, new Object[0]));
+		assertInstanceOf(NeverConstructed.class,
+			InstanceFactory.newInstanceWithModjenesis(NeverConstructed.class, (Object[])null));
+	}
 }
